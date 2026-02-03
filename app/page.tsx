@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Link as LinkIcon } from "lucide-react"
+import { Link as LinkIcon, Maximize2 } from "lucide-react"
 import Link from "next/link"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog"
 import Autoplay from "embla-carousel-autoplay"
 import { Bot, Zap, Smartphone, Code2, Database, Cloud, Github, Linkedin, Mail, ArrowRight, CheckCircle2, TrendingUp } from "lucide-react"
+import { projects } from "@/app/data/projects"
 
 export default function PortfolioPage() {
   const [formData, setFormData] = useState({
@@ -22,65 +24,6 @@ export default function PortfolioPage() {
     e.preventDefault()
     console.log('Form submitted:', formData)
   }
-
-  const projects = [
-    {
-      title: "AI-Powered Customer Service Agent",
-      category: "AI Agent",
-      description: "An enterprise-level AI customer service agent built on Coze, handling over 1,000 daily inquiries with contextual memory and seamless CRM integration.",
-      stats: [
-        { label: "Resolution Rate", value: "87%" },
-        { label: "Cost Reduction", value: "60%" },
-        { label: "Service Hours", value: "24/7" }
-      ],
-      tags: ["Coze", "NLP", "CRM Integration"],
-      image: "/coze.gif",
-      type: 'image',
-      link: null
-    },
-    {
-      title: "Interactive Product Prototype",
-      category: "Mockingbot Prototype",
-      description: "A high-fidelity interactive prototype for a new mobile application, created with Mockingbot. Includes complete user flows and animations.",
-      stats: [
-        { label: "Screens", value: "50+" },
-        { label: "Interactions", value: "200+" },
-        { label: "User-tested", value: "Yes" }
-      ],
-      tags: ["Mockingbot", "UI/UX", "Prototyping"],
-      image: "/project-wechat.gif",
-      type: 'link',
-      link: 'https://mockingbot.com/app/FVyS7p2XkG' // Replace with your actual Mockingbot link
-    },
-    {
-      title: "HarmonyOS Weather App",
-      category: "HarmonyOS App",
-      description: "A native HarmonyOS weather application featuring real-time forecasts, desktop widgets, and a smooth user experience designed for the Harmony ecosystem.",
-      stats: [
-        { label: "Downloads", value: "10k+" },
-        { label: "Rating", value: "4.9" },
-        { label: "API Latency", value: "<100ms" }
-      ],
-      tags: ["HarmonyOS", "ArkTS", "API Integration"],
-      image: "/weather.gif",
-      type: 'image',
-      link: null
-    },
-    {
-      title: "Automated Reporting System",
-      category: "Python Automation",
-      description: "A Python-based system that automatically generates business intelligence reports. This project is presented as a case study due to data privacy.",
-      stats: [
-        { label: "Efficiency Gain", value: "85%" },
-        { label: "Monthly Reports", value: "200+" },
-        { label: "Manual Input", value: "0" }
-      ],
-      tags: ["Python", "Automation", "Case Study"],
-      image: "/project-python.gif",
-      type: 'case-study',
-      link: '/case-study/python-automation' // Link to the future case study page
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-[#0f172a] text-slate-50">
@@ -199,17 +142,47 @@ export default function PortfolioPage() {
                     <Card className="bg-[#1e293b] border-slate-700 overflow-hidden group h-full flex flex-col hover:border-[#3b82f6]/50 transition-all duration-300">
                       <div className="aspect-video relative overflow-hidden bg-slate-900/50">
                         {project.image ? (
-                          <img 
-                            src={project.image} 
-                            alt={project.title} 
-                            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                          />
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <div className="w-full h-full cursor-pointer relative">
+                                <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40">
+                                  <span className="text-white font-medium flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
+                                    <Maximize2 className="h-4 w-4" /> Expand View
+                                  </span>
+                                </div>
+                                <img 
+                                  src={project.image} 
+                                  alt={project.title} 
+                                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                                />
+                              </div>
+                            </DialogTrigger>
+                            <DialogContent className="w-auto max-w-[90vw] h-auto max-h-[90vh] bg-transparent border-none shadow-none p-0 outline-none flex items-center justify-center">
+                              <DialogTitle className="sr-only">{project.title} Preview</DialogTitle>
+                              {project.image?.toLowerCase().endsWith('.mp4') || project.image?.toLowerCase().endsWith('.webm') ? (
+                                <video 
+                                  src={project.image} 
+                                  controls 
+                                  autoPlay 
+                                  loop 
+                                  muted 
+                                  className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
+                                />
+                              ) : (
+                                <img 
+                                  src={project.image} 
+                                  alt={project.title} 
+                                  className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" 
+                                />
+                              )}
+                            </DialogContent>
+                          </Dialog>
                         ) : (
                           <div className="absolute inset-0 flex items-center justify-center text-slate-600">
                             <span className="text-lg">Project Preview</span>
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#1e293b] to-transparent opacity-60" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#1e293b] to-transparent opacity-60 pointer-events-none" />
                         <div className="absolute bottom-4 left-4">
                           <span className="inline-block px-3 py-1 rounded-full bg-[#3b82f6] text-white text-xs font-medium">
                             {project.category}
@@ -242,27 +215,11 @@ export default function PortfolioPage() {
                           ))}
                         </div>
 
-                        {project.type === 'link' && project.link && (
-                          <Button asChild className="w-full bg-slate-800 hover:bg-[#3b82f6] text-slate-50 border border-slate-700 hover:border-[#3b82f6] transition-all duration-300">
-                            <a href={project.link} target="_blank" rel="noopener noreferrer">
-                              View Project <ArrowRight className="ml-2 h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
-                        
-                        {project.type === 'case-study' && project.link && (
-                          <Button asChild className="w-full bg-slate-800 hover:bg-[#3b82f6] text-slate-50 border border-slate-700 hover:border-[#3b82f6] transition-all duration-300">
-                            <Link href={project.link}>
-                              View Case Study <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                          </Button>
-                        )}
-
-                        {project.type === 'image' && (
-                          <Button disabled className="w-full bg-slate-800/50 text-slate-500 border border-slate-800 cursor-not-allowed">
-                            Internal Project <Code2 className="ml-2 h-4 w-4" />
-                          </Button>
-                        )}
+                        <Button asChild className="w-full bg-slate-800 hover:bg-[#3b82f6] text-slate-50 border border-slate-700 hover:border-[#3b82f6] transition-all duration-300 mt-auto">
+                          <Link href={`/case-study/${project.slug}`}>
+                            View Details <ArrowRight className="ml-2 h-4 w-4" />
+                          </Link>
+                        </Button>
                       </div>
                     </Card>
                   </div>
@@ -379,7 +336,7 @@ export default function PortfolioPage() {
                   Python Automation
                 </h3>
                 <p className="text-slate-400 leading-relaxed">
-                  Eliminate repetitive tasks with custom Python scripts. From data processing to complex workflow orchestration, designed for efficiency.
+                  Eliminate repetitive tasks with custom Python scripts. Designed for efficiency and accuracy.
                 </p>
                 <ul className="space-y-2 pt-2">
                   <li className="flex items-center text-sm text-slate-400">
@@ -388,11 +345,11 @@ export default function PortfolioPage() {
                   </li>
                   <li className="flex items-center text-sm text-slate-400">
                     <CheckCircle2 className="h-4 w-4 mr-2 text-[#10b981]" />
-                    Data Extraction & Processing
+                    Data Extraction
                   </li>
                   <li className="flex items-center text-sm text-slate-400">
                     <CheckCircle2 className="h-4 w-4 mr-2 text-[#10b981]" />
-                    Workflow Orchestration
+                    API Integration
                   </li>
                 </ul>
               </div>
@@ -519,69 +476,35 @@ export default function PortfolioPage() {
 
       {/* Contact Section */}
       <section id="contact" className="py-20 px-6 lg:px-12 bg-slate-900/50">
-        <div className="container mx-auto max-w-4xl">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4 text-balance">
-              Let's Work Together
-            </h2>
-            <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-              Ready to transform your business with AI and automation? Get in touch.
-            </p>
-          </div>
+        <div className="container mx-auto max-w-4xl text-center">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6 text-balance">
+            Let's Connect
+          </h2>
+          <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-12">
+            I'm always open to discussing new projects, creative ideas or opportunities to be part of your visions.
+          </p>
 
-          <Card className="bg-[#1e293b] border-slate-700 p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium text-slate-300">Name</label>
-                  <Input 
-                    id="name" 
-                    placeholder="John Doe" 
-                    className="bg-slate-950 border-slate-700 text-slate-50 placeholder:text-slate-500"
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="john@example.com" 
-                    className="bg-slate-950 border-slate-700 text-slate-50 placeholder:text-slate-500"
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-medium text-slate-300">Message</label>
-                <Textarea 
-                  id="message" 
-                  placeholder="Tell me about your project..." 
-                  className="bg-slate-950 border-slate-700 text-slate-50 placeholder:text-slate-500 min-h-[150px]"
-                  value={formData.message}
-                  onChange={(e) => setFormData({...formData, message: e.target.value})}
-                />
-              </div>
-              <Button type="submit" className="w-full bg-[#3b82f6] text-white hover:bg-[#2563eb] py-6 text-lg">
-                Send Message
-              </Button>
-            </form>
-          </Card>
-
-          <div className="mt-16 flex justify-center gap-8">
-            <a href="#" className="text-slate-400 hover:text-[#3b82f6] transition-colors">
-              <Github className="h-8 w-8" />
-              <span className="sr-only">GitHub</span>
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-6">
+            <a 
+              href="mailto:hello@example.com" 
+              className="flex items-center gap-3 px-8 py-4 rounded-xl bg-[#3b82f6] text-white hover:bg-[#2563eb] transition-all w-full sm:w-auto justify-center font-medium text-lg"
+            >
+              <Mail className="h-6 w-6" />
+              <span>Send Email</span>
             </a>
-            <a href="#" className="text-slate-400 hover:text-[#3b82f6] transition-colors">
-              <Linkedin className="h-8 w-8" />
-              <span className="sr-only">LinkedIn</span>
+            <a 
+              href="#" 
+              className="flex items-center gap-3 px-8 py-4 rounded-xl bg-[#1e293b] text-slate-300 border border-slate-700 hover:border-[#3b82f6] hover:text-white transition-all w-full sm:w-auto justify-center font-medium text-lg"
+            >
+              <Linkedin className="h-6 w-6" />
+              <span>LinkedIn</span>
             </a>
-            <a href="mailto:hello@example.com" className="text-slate-400 hover:text-[#3b82f6] transition-colors">
-              <Mail className="h-8 w-8" />
-              <span className="sr-only">Email</span>
+            <a 
+              href="#" 
+              className="flex items-center gap-3 px-8 py-4 rounded-xl bg-[#1e293b] text-slate-300 border border-slate-700 hover:border-[#3b82f6] hover:text-white transition-all w-full sm:w-auto justify-center font-medium text-lg"
+            >
+              <Github className="h-6 w-6" />
+              <span>GitHub</span>
             </a>
           </div>
         </div>
